@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Bleskz/reviews-monitor-examples/main/schema/unified-review.schema.json",
+  "title": "UnifiedReview",
+  "description": "A single review record emitted by the Reviews Monitor Apify Actor. Same shape for Google Play, Apple App Store, and Google Maps.",
+  "type": "object",
+  "required": [
+    "record_kind",
+    "source",
+    "target_label",
+    "change_type",
+    "review_id",
+    "rating_normalized_0_5",
+    "text",
+    "date"
+  ],
+  "properties": {
+    "record_kind": {
+      "type": "string",
+      "const": "review",
+      "description": "Discriminator. Always 'review' for this shape. 'health' and 'summary' are separate records."
+    },
+    "source": {
+      "type": "string",
+      "enum": ["google_play", "apple_app_store", "google_maps"]
+    },
+    "target_id": {
+      "type": "string",
+      "description": "Package name (Play), numeric app id (Apple), or place feature id (Maps)."
+    },
+    "target_label": {
+      "type": "string",
+      "description": "Human-readable target name, e.g. 'Spotify' or 'Joe's Pizza Brooklyn'."
+    },
+    "change_type": {
+      "type": "string",
+      "enum": ["new", "unchanged", "rating_changed", "text_changed", "owner_replied", "deleted"],
+      "description": "What changed about this review since the last run. 'unchanged' is only emitted when deltasOnly is false."
+    },
+    "review_id": {
+      "type": "string",
+      "description": "Stable review id from the source. Use this as the join key across runs."
+    },
+    "rating_normalized_0_5": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5,
+      "description": "Star rating on a 0-5 scale, regardless of source."
+    },
+    "rating_raw": {
+      "description": "Original rating value from the source, before normalization."
+    },
+    "text": {
+      "type": "string",
+      "description": "Review body text."
+    },
+    "text_lang": {
+      "type": "string",
+      "description": "Detected language (ISO 639-1 code) or null if not determined."
+    },
+    "sentiment_label": {
+      "type": "string",
+      "enum": ["positive", "neutral", "negative"]
+    },
+    "sentiment_score": {
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1,
+      "description": "Sentiment score in [-1, 1]. -1 most negative, 1 most positive."
+    },
+    "sentiment_unavailable": {
+      "type": "boolean",
+      "description": "True when sentiment can't be computed reliably (non-English text). The label falls back to neutral in that case."
+    },
+    "needs_response": {
+      "type": "boolean",
+      "description": "True for a negative review with no owner reply yet. Use this to build a reply queue."
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp of the review."
+    },
+    "owner_response": {
+      "type": ["string", "null"],
+      "description": "Developer or business reply, if any. Owner-reply detection is currently Google-Play-only; Maps and Apple return null."
+    },
+    "url": {
+      "type": ["string", "null"],
+      "format": "uri"
+    },
+    "author_hash": {
+      "type": "string",
+      "description": "Salted SHA-256 hash of the reviewer name. Raw author names are never stored."
+    },
+    "first_seen_run": {
+      "type": "string",
+      "description": "Run id of the run that first emitted this review."
+    },
+    "last_seen_run": {
+      "type": "string"
+    },
+    "prev_rating_normalized_0_5": {
+      "type": "integer",
+      "description": "Only present when change_type is 'rating_changed'. The previous run's rating."
+    },
+    "app_version": {
+      "type": ["string", "null"],
+      "description": "Google Play only."
+    },
+    "sub_ratings": {
+      "type": ["object", "null"],
+      "description": "Google Maps only; aspect-level ratings (e.g. Food, Service)."
+    },
+    "images": {
+      "type": "array",
+      "description": "Google Maps only; review images."
+    }
+  }
+}
